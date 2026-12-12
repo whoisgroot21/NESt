@@ -1,3 +1,5 @@
+#pragma once
+
 #include<string>
 
 #include "Bus.hpp"
@@ -13,17 +15,27 @@
 class Emulator
 {
 private:
-	CPU cpu;
+	Cartridge cartridge;
 	RAM ram;
+	Bus bus;
+	CPU cpu;
+	
 	//PPU ppu;
 	//APU apu;
-	Cartridge cartridge;
-	Bus bus;
+	
 
 public:
 	Emulator();
 
-	void loadROM(const std::string& rom_path);
+
+	inline void load_ROM(const std::string& rom_path)
+	{
+
+		if(!cartridge.load_ROM(rom_path))
+		{
+			//error
+		}
+	}
 
 	void step();
 

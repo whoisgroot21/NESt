@@ -15,7 +15,8 @@ App::~App()
 
 void App::run(const std::string& rom_path)
 {
-	
+	emu.load_ROM(rom_path);
+	/*
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
 	{
 		std::cerr << "Failed to initialize SDL" << std::endl;
@@ -42,6 +43,7 @@ void App::run(const std::string& rom_path)
 
 	emu.loadROM(rom_path);
 
+
 	while(running)
 	{
 		while(SDL_PollEvent(&event))
@@ -57,5 +59,5 @@ void App::run(const std::string& rom_path)
     SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
-	
+	*/
 }

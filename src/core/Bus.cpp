@@ -5,11 +5,11 @@ Bus::Bus()
 	//
 }
 
-uint8_t Bus::read(uint8_t address)
+uint8_t Bus::read(uint16_t address)
 {
 	if(address<=0x1FFF)
 	{
-		return 0;//memory[address % 0x800];
+		return 0;//ram[address % 0x800];
 	}
 	else
 	{
@@ -18,10 +18,14 @@ uint8_t Bus::read(uint8_t address)
 	}
 }
 
-void Bus::write(uint8_t address, uint8_t value)
+void Bus::write(uint16_t address, uint8_t value)
 {
 	if(address<=0x1FFF)
 	{
-		//memory[address % 0x800] = value;
+		//idk filler
+		if(value==0);
+		else return;
+
+		//ram[address % 0x800] = value;
 	}
 }

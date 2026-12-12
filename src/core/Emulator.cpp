@@ -1,15 +1,11 @@
 #include"Emulator.hpp"
 
 Emulator::Emulator()
+	:bus(), cpu(bus)
 {
 	//
 }
-
-//inline 
-void Emulator::loadROM(const std::string& rom_path)
-{
-	cartridge.loadROM(rom_path);
-}
+ 
 
 
 void Emulator::step()

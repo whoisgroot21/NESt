@@ -1,9 +1,11 @@
+#pragma once
+
 #include<cstdint>
 
 class RAM
 {
 private:
-	//2kb ram
+	//2KB ram
 	uint8_t memory[2*1024];
 
 public:

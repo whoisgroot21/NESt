@@ -1,7 +1,15 @@
 CXX = g++
 
+
 SRC_DIR = src
 INCL_DIR = src
+
+BUILD_DIR = build
+
+OBJ_DIR = $(BUILD_DIR)/obj
+#DEP_DIR = $(BUILD_DIR)/dep
+DEP_DIR = $(BUILD_DIR)/obj
+BIN_DIR = $(BUILD_DIR)/bin
 
 CXXFLAGS = -MMD -Wall -Wextra -std=c++20 -I$(INCL_DIR) $(shell sdl2-config --cflags)
 
@@ -10,9 +18,9 @@ LIBS = $(shell sdl2-config --libs)
 LDFLAGS = $(LIBS)
 
 
-SRC = $(shell find src -name *.cpp)
-OBJ := $(SRC:src/%.cpp=build/obj/%.o)
-DEP := $(OBJ:build/obj/%.o=build/dep/%.d)
+SRC := $(shell find $(SRC_DIR) -name '*.cpp')
+OBJ := $(SRC:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+DEP := $(OBJ:$(OBJ_DIR)/%.o=$(DEP_DIR)/%.d)
 
 TARGET := build/bin/nest
 
@@ -34,9 +42,10 @@ $(TARGET) : $(OBJ)
 
 -include $(DEP)
 
-build/obj/%.o : src/%.cpp
+$(OBJ_DIR)/%.o : $(SRC_DIR)/%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $^ -o $@
+	@mkdir -p $(DEP_DIR)/$(dir $*)
+	$(CXX) $(CXXFLAGS) -MMD -MP -MF $(DEP_DIR)/$*.d -c $< -o $@
 
 
 
