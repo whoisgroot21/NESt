@@ -29,14 +29,8 @@ public:
 	Emulator();
 
 
-	inline void load_ROM(const std::string& rom_path)
-	{
+	void load_ROM(const std::string& rom_path);
 
-		if(!cartridge.load_ROM(rom_path))
-		{
-			//error
-		}
-	}
 
 	void step();
 

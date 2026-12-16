@@ -1,5 +1,7 @@
 #include "Cartridge.hpp"
 
+#include "mappers/TestMapper.hpp"
+
 #include<iostream>
 #include<fstream>
 
@@ -44,13 +46,15 @@ int Cartridge::load_ROM(const std::string& rom_path)
 	uint8_t prg_size=header[4];
 	uint8_t chr_size=header[5];
 
+
+
 	//6
 	//bit 0,1,3 pending
 	
 	if(header[6]&(1<<2))
 		trainer = std::span<const uint8_t>{data.begin()+HEADER_SIZE, data.begin()+HEADER_SIZE+TRAINER_SIZE};
 
-	mapper = (header[6]&0xF0)>>4;
+	mapper_id = (header[6]&0xF0)>>4;
 
 	//7
 	//bit 0-1 idk
@@ -59,12 +63,12 @@ int Cartridge::load_ROM(const std::string& rom_path)
 	else
 		variant=iNES;
 
-	mapper|=header[7]&0xF0;
+	mapper_id|=header[7]&0xF0;
 
 
 	//8
-	mapper|=header[8]&0x0F;
-	submapper=(header[8]&0xF0)>>4;
+	mapper_id|=header[8]&0x0F;
+	submapper_id=(header[8]&0xF0)>>4;
 
 	//9
 	prg_size|=(header[9]&0x0F)<<8;
@@ -75,6 +79,8 @@ int Cartridge::load_ROM(const std::string& rom_path)
 	//prg and chr
 	prg = std::span<const uint8_t>{data.begin()+HEADER_SIZE+trainer.size(), data.begin()+HEADER_SIZE+trainer.size()+(prg_size*16*1024)};
 	chr = std::span<const uint8_t>{data.begin()+HEADER_SIZE+trainer.size()+(prg_size*16*1024), data.begin()+HEADER_SIZE+trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
+
+	mapper = new TestMapper();
 
 	return 0;
 

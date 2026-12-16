@@ -22,6 +22,7 @@ public:
 
 	~App();
 
+	//string???
 	void run(const std::string& rom_path);
 
 

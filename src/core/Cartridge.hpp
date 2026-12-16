@@ -1,9 +1,12 @@
 #pragma once
 
+#include "Mapper.hpp"
+
 #include <cstdint>
-#include<vector>
-#include<span>
-#include<string>
+#include <vector>
+#include <span>
+#include <string>
+
 
 
 class Cartridge
@@ -23,12 +26,33 @@ private:
 		NES2
 	} variant;
 
-	uint16_t mapper;
-	uint8_t submapper;
+	uint16_t mapper_id;
+	uint8_t submapper_id;
 
-	//Mapper mapper;
+	Mapper* mapper;
 
 	
 public:
 	int load_ROM(const std::string& rom_path);
+	
+	inline uint8_t CPU_read()
+	{
+		return mapper->CPU_read();
+	}
+
+	inline void CPU_write(uint8_t value)
+	{
+		return mapper->CPU_write(value);
+	}
+
+	inline uint8_t PPU_read()
+	{
+		return mapper->PPU_read();
+	}
+
+	inline void PPU_write(uint8_t value)
+	{
+		return mapper->PPU_write(value);
+	}
+
 };
