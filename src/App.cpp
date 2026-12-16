@@ -22,7 +22,7 @@ void App::run(const std::string& rom_path)
 		std::cerr << "Failed to initialize SDL" << std::endl;
 		return;
 	}
-
+	
 	window = SDL_CreateWindow("NESt", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH*SCALE, HEIGHT*SCALE, SDL_WINDOW_SHOWN);
 
 	if(!window)

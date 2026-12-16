@@ -1,7 +1,7 @@
 #include"Emulator.hpp"
 
 Emulator::Emulator()
-	:bus(), cpu(bus)
+	:cpu_bus(ram), cpu(cpu_bus)
 {
 	//
 }

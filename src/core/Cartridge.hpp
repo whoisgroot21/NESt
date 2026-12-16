@@ -24,6 +24,9 @@ private:
 	} variant;
 
 	uint16_t mapper;
+	uint8_t submapper;
+
+	//Mapper mapper;
 
 	
 public:

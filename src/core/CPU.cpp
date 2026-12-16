@@ -2,7 +2,7 @@
 
 #include<bit>
 
-CPU::CPU(Bus& bus)
+CPU::CPU(CPUBus& bus)
 	: bus(bus)
 {
 	reset();

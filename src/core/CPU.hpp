@@ -1,26 +1,14 @@
-#include"Bus.hpp"
+#pragma once
+
+#include"CPUBus.hpp"
 
 #include<cstdint>
 #include<array>
 
-//shit
-//i dont like this
-enum StatusFlags
-{
-	CARRY = 1 << 0,
-	ZERO = 1 << 1,
-	IRQ_DISABLE = 1 << 2,
-	DECIMAL = 1 << 3,
-	BREAK = 1 << 4,
-	UNUSED = 1 << 5,
-	OVERFLOW = 1 << 6,
-	NEGATIVE = 1 << 7
-};
-
 class CPU
 {
 private:
-	Bus& bus;
+	CPUBus& bus;
 
 	enum class AddressingMode
 	{
@@ -307,10 +295,21 @@ private:
 
 	uint8_t P;
 
+	enum StatusFlags
+	{
+		CARRY = 1 << 0,
+		ZERO = 1 << 1,
+		IRQ_DISABLE = 1 << 2,
+		DECIMAL = 1 << 3,
+		BREAK = 1 << 4,
+		UNUSED = 1 << 5,
+		OVERFLOW = 1 << 6,
+		NEGATIVE = 1 << 7
+	};
 
 
 public:
-	CPU(Bus& bus);
+	CPU(CPUBus& bus);
 
 	void reset();
 	

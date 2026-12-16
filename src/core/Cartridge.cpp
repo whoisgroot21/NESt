@@ -64,7 +64,7 @@ int Cartridge::load_ROM(const std::string& rom_path)
 
 	//8
 	mapper|=header[8]&0x0F;
-	//submapper=(header[8]&0xF0)>>4;
+	submapper=(header[8]&0xF0)>>4;
 
 	//9
 	prg_size|=(header[9]&0x0F)<<8;

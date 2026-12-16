@@ -2,7 +2,7 @@
 
 #include<string>
 
-#include "Bus.hpp"
+#include "CPUBus.hpp"
 #include "CPU.hpp"
 #include "RAM.hpp"
 #include "Cartridge.hpp"
@@ -17,10 +17,11 @@ class Emulator
 private:
 	Cartridge cartridge;
 	RAM ram;
-	Bus bus;
+	CPUBus cpu_bus;
 	CPU cpu;
-	
+	//PPU_Bus ppu_bus;
 	//PPU ppu;
+	
 	//APU apu;
 	
 

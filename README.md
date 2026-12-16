@@ -1,1 +1,1 @@
-NEStor - a NES emulator
+NEStor - a NES emu_lator
