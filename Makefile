@@ -11,7 +11,7 @@ OBJ_DIR = $(BUILD_DIR)/obj
 DEP_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
 
-CXXFLAGS = -MMD -Wall -Wextra -std=c++20 -I$(INCL_DIR) $(shell sdl2-config --cflags)
+CXXFLAGS = -MMD -Wall -Wextra -std=c++23 -I$(INCL_DIR) $(shell sdl2-config --cflags)
 
 LIBS = $(shell sdl2-config --libs)
 

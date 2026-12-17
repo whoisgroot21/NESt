@@ -3,16 +3,18 @@
 Emulator::Emulator()
 	: cpu_bus(ram), cpu(cpu_bus)
 {
-	//
 }
  
-void Emulator::load_ROM(const std::string& rom_path)
+void Emulator::insert_cartridge(const std::string& rom_path)
 {
+	cartridge = Cartridge::from_ROM(rom_path);
 
-	if(!cartridge.load_ROM(rom_path))
+	if(!cartridge)
 	{
-		//error
+		//error handling
 	}
+
+	cpu_bus.attach_cartridge(cartridge.get());
 }
 
 

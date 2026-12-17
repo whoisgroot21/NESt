@@ -4,6 +4,11 @@ CPUBus::CPUBus(RAM& ram)
 	:ram(ram)
 {}
 
+void CPUBus::attach_cartridge(Cartridge* cartridge)
+{
+	this->cartridge = cartridge;
+}
+
 uint8_t CPUBus::read(uint16_t address)
 {
 	if(address<=0x1FFF)

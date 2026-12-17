@@ -6,14 +6,18 @@
 #include <vector>
 #include <span>
 #include <string>
+#include <memory>
+
 
 
 
 class Cartridge
 {
 private:
-	const size_t HEADER_SIZE = 16;
-	const size_t TRAINER_SIZE = 512;
+	Cartridge() = default;
+
+	static const size_t HEADER_SIZE = 16;
+	static const size_t TRAINER_SIZE = 512;
 
 	std::vector<uint8_t> data;
 	size_t size;
@@ -33,7 +37,9 @@ private:
 
 	
 public:
-	int load_ROM(const std::string& rom_path);
+
+	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
+
 	
 	inline uint8_t CPU_read()
 	{

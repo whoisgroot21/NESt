@@ -1,6 +1,7 @@
 #pragma once
 
 #include<string>
+#include<memory>
 
 #include "CPUBus.hpp"
 #include "CPU.hpp"
@@ -15,7 +16,7 @@
 class Emulator
 {
 private:
-	Cartridge cartridge;
+
 	RAM ram;
 	CPUBus cpu_bus;
 	CPU cpu;
@@ -23,13 +24,15 @@ private:
 	//PPU ppu;
 	
 	//APU apu;
+
 	
+	std::unique_ptr<Cartridge> cartridge = nullptr;	
 
 public:
 	Emulator();
 
 
-	void load_ROM(const std::string& rom_path);
+	void insert_cartridge(const std::string& rom_path);
 
 
 	void step();

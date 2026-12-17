@@ -15,7 +15,7 @@ App::~App()
 
 void App::run(const std::string& rom_path)
 {
-	emu.load_ROM(rom_path);
+	emu.insert_cartridge(rom_path);
 	/*
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
 	{
