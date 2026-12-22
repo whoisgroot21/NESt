@@ -13,18 +13,26 @@
 
 class Cartridge
 {
+public:
+	struct Data
+	{
+		std::span<const uint8_t> header, trainer;
+		std::span<const uint8_t> prg_rom, chr_rom;
+		std::vector<uint8_t> prg_ram, chr_ram;
+
+	};
+
 private:
 	Cartridge() = default;
 
-	static const size_t HEADER_SIZE = 16;
-	static const size_t TRAINER_SIZE = 512;
+	static constexpr size_t HEADER_SIZE = 16;
+	static constexpr size_t TRAINER_SIZE = 512;
 
-	std::vector<uint8_t> data;
-	size_t size;
+	std::vector<uint8_t> raw_data;
 
-	std::span<const uint8_t> header, trainer, prg, chr;
+	Data data;
 
-	enum
+	enum class Variant
 	{
 		iNES,
 		NES2
@@ -33,9 +41,12 @@ private:
 	uint16_t mapper_id;
 	uint8_t submapper_id;
 
-	Mapper* mapper;
+	std::unique_ptr<Mapper> mapper;
 
-	
+	//why is this static?? i mean some extra coupling wont hurt and it kinda makes sense to make it non static
+	//why is this here, cause putting this in mapper causes a cyclic dependency and i wont be making another mapper_factory.hpp, too much work
+	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data data);
+
 public:
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);

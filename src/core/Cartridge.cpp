@@ -1,10 +1,24 @@
 #include "Cartridge.hpp"
 
-#include "mappers/TestMapper.hpp"
+#include "Mapper.hpp"
+
+#include "mappers/Mapper0xFFFF.hpp"
 
 #include<iostream>
 #include<fstream>
 
+std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data data)
+{
+	switch(mapper_id)
+	{
+	case -1:
+		return std::make_unique<Mapper0xFFFF>();
+		break;
+	}
+	return nullptr;
+}
+
+//ram assignment not done yet
 std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 {
 	auto cartridge = std::unique_ptr<Cartridge>(new Cartridge());
@@ -18,12 +32,12 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	}
 
 	is.seekg (0, is.end);
-    cartridge->size = is.tellg();
+    size_t size = is.tellg();
     is.seekg (0, is.beg);
 
 
-    cartridge->data.resize(cartridge->size);
- 	is.read(reinterpret_cast<char*>(cartridge->data.data()), cartridge->size);
+    cartridge->raw_data.resize(size);
+ 	is.read(reinterpret_cast<char*>(cartridge->raw_data.data()), size);
  	is.close();
 
     if(!is)
@@ -31,13 +45,13 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 		//error handling
 		return nullptr;
     }
-	cartridge->header = std::span<const uint8_t>(cartridge->data.begin(), HEADER_SIZE);
+	cartridge->data.header = std::span<const uint8_t>(cartridge->raw_data.begin(), HEADER_SIZE);
 
 	//first 16 bytes->header
 	//header verification
 
 	//0-3
-	if(cartridge->header[0]!=0x4E || cartridge->header[1]!=0x45 || cartridge->header[2]!=0x53 || cartridge->header[3]!=0x1A)
+	if(cartridge->data.header[0]!=0x4E || cartridge->data.header[1]!=0x45 || cartridge->data.header[2]!=0x53 || cartridge->data.header[3]!=0x1A)
 	{
 		//unsupported or invalid rom
 		//error handling
@@ -45,44 +59,44 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	}
 
 	//4-5
-	uint8_t prg_size=cartridge->header[4];
-	uint8_t chr_size=cartridge->header[5];
+	uint8_t prg_size=cartridge->data.header[4];
+	uint8_t chr_size=cartridge->data.header[5];
 
 
 
 	//6
 	//bit 0,1,3 pending
 	
-	if(cartridge->header[6]&(1<<2))
-		cartridge->trainer = std::span<const uint8_t>{cartridge->data.begin()+HEADER_SIZE, cartridge->data.begin()+HEADER_SIZE+TRAINER_SIZE};
+	if(cartridge->data.header[6]&(1<<2))
+		cartridge->data.trainer = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE, cartridge->raw_data.begin()+HEADER_SIZE+TRAINER_SIZE};
 
-	cartridge->mapper_id = (cartridge->header[6]&0xF0)>>4;
+	cartridge->mapper_id = (cartridge->data.header[6]&0xF0)>>4;
 
 	//7
 	//bit 0-1 idk
-	if((cartridge->header[7] & 0x0C)==2)
-		cartridge->variant=NES2;
+	if((cartridge->data.header[7] & 0x0C)==2)
+		cartridge->variant=Variant::NES2;
 	else
-		cartridge->variant=iNES;
+		cartridge->variant=Variant::iNES;
 
-	cartridge->mapper_id|=cartridge->header[7]&0xF0;
+	cartridge->mapper_id|=cartridge->data.header[7]&0xF0;
 
 
 	//8
-	cartridge->mapper_id|=cartridge->header[8]&0x0F;
-	cartridge->submapper_id=(cartridge->header[8]&0xF0)>>4;
+	cartridge->mapper_id|=cartridge->data.header[8]&0x0F;
+	cartridge->submapper_id=(cartridge->data.header[8]&0xF0)>>4;
 
 	//9
-	prg_size|=(cartridge->header[9]&0x0F)<<8;
-	chr_size|=(cartridge->header[9]&0xF0)<<4;
+	prg_size|=(cartridge->data.header[9]&0x0F)<<8;
+	chr_size|=(cartridge->data.header[9]&0xF0)<<4;
 
 	//8-15 idk
 
 	//prg and chr
-	cartridge->prg = std::span<const uint8_t>{cartridge->data.begin()+HEADER_SIZE+cartridge->trainer.size(), cartridge->data.begin()+HEADER_SIZE+cartridge->trainer.size()+(prg_size*16*1024)};
-	cartridge->chr = std::span<const uint8_t>{cartridge->data.begin()+HEADER_SIZE+cartridge->trainer.size()+(prg_size*16*1024), cartridge->data.begin()+HEADER_SIZE+cartridge->trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
+	cartridge->data.prg_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size(), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)};
+	cartridge->data.chr_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
 
-	cartridge->mapper = new TestMapper();
+	cartridge->mapper = Mapper_from_mapper_id(cartridge->mapper_id, cartridge->data);
 
 	return cartridge;
 }
