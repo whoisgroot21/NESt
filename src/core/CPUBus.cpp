@@ -18,6 +18,7 @@ uint8_t CPUBus::read(uint16_t address)
 	else if(address>=0x8000)
 	{
 		//mapper/ROM read
+		return 0;//something returned
 	}
 	else
 	{

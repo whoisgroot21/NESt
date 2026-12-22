@@ -52,24 +52,24 @@ public:
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
 
 	
-	inline uint8_t CPU_read()
+	inline uint8_t CPU_read(uint16_t address)
 	{
-		return mapper->CPU_read();
+		return mapper->CPU_read(address);
 	}
 
-	inline void CPU_write(uint8_t value)
+	inline void CPU_write(uint16_t address, uint8_t value)
 	{
-		return mapper->CPU_write(value);
+		return mapper->CPU_write(address, value);
 	}
 
-	inline uint8_t PPU_read()
+	inline uint8_t PPU_read(uint16_t address)
 	{
-		return mapper->PPU_read();
+		return mapper->PPU_read(address);
 	}
 
-	inline void PPU_write(uint8_t value)
+	inline void PPU_write(uint16_t address, uint8_t value)
 	{
-		return mapper->PPU_write(value);
+		return mapper->PPU_write(address, value);
 	}
 
 };

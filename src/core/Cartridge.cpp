@@ -2,6 +2,7 @@
 
 #include "Mapper.hpp"
 
+#include "mappers/Mapper0x0000.hpp"
 #include "mappers/Mapper0xFFFF.hpp"
 
 #include<iostream>
@@ -11,7 +12,10 @@ std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Car
 {
 	switch(mapper_id)
 	{
-	case -1:
+	case 0:
+		return std::make_unique<Mapper0x0000>();
+		break;
+	case 0xFFFF://case -1:
 		return std::make_unique<Mapper0xFFFF>();
 		break;
 	}

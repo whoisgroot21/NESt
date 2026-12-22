@@ -606,9 +606,9 @@ void CPU::jmp()
 
 void CPU::jsr()
 {
-	bus.write(0x0100 | SP, 0xFF00 & PC+2);
+	bus.write(0x0100 | SP, 0xFF00 & (PC+2));
 	SP--;
-	bus.write(0x0100 | SP, 0x00FF & PC+2);
+	bus.write(0x0100 | SP, 0x00FF & (PC+2));
 	SP--;
 }
 
