@@ -38,8 +38,6 @@ private:
 		NES2
 	} variant;
 
-	uint16_t mapper_id;
-	uint8_t submapper_id;
 
 	std::unique_ptr<Mapper> mapper;
 

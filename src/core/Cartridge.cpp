@@ -68,13 +68,16 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 
 
+	uint16_t mapper_id = 0;
+	uint8_t submapper_id = 0;
+
 	//6
 	//bit 0,1,3 pending
 	
 	if(cartridge->data.header[6]&(1<<2))
 		cartridge->data.trainer = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE, cartridge->raw_data.begin()+HEADER_SIZE+TRAINER_SIZE};
 
-	cartridge->mapper_id = (cartridge->data.header[6]&0xF0)>>4;
+	mapper_id = (cartridge->data.header[6]&0xF0)>>4;
 
 	//7
 	//bit 0-1 idk
@@ -83,12 +86,12 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	else
 		cartridge->variant=Variant::iNES;
 
-	cartridge->mapper_id|=cartridge->data.header[7]&0xF0;
+	mapper_id|=cartridge->data.header[7]&0xF0;
 
 
 	//8
-	cartridge->mapper_id|=cartridge->data.header[8]&0x0F;
-	cartridge->submapper_id=(cartridge->data.header[8]&0xF0)>>4;
+	mapper_id|=cartridge->data.header[8]&0x0F;
+	submapper_id=(cartridge->data.header[8]&0xF0)>>4;
 
 	//9
 	prg_size|=(cartridge->data.header[9]&0x0F)<<8;
@@ -100,7 +103,12 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	cartridge->data.prg_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size(), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)};
 	cartridge->data.chr_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
 
-	cartridge->mapper = Mapper_from_mapper_id(cartridge->mapper_id, cartridge->data);
+	//uncomment and fix
+	//cartridge->mapper = Mapper_from_mapper_id(mapper_id, cartridge->data);
+	
+	//tesing
+	//auto m = Mapper_from_mapper_id(0, cartridge->data);
+	//auto b = Mapper_from_mapper_id(m->id, cartridge->data);
 
 	return cartridge;
 }
