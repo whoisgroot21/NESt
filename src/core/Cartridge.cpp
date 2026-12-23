@@ -25,7 +25,6 @@ std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Car
 //ram assignment not done yet
 std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 {
-	auto cartridge = std::unique_ptr<Cartridge>(new Cartridge());
 
 	std::ifstream is(rom_path, std::ios::binary);
 
@@ -40,8 +39,9 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
     is.seekg (0, is.beg);
 
 
-    cartridge->raw_data.resize(size);
- 	is.read(reinterpret_cast<char*>(cartridge->raw_data.data()), size);
+	std::vector<uint8_t> raw_data;
+    raw_data.resize(size);
+ 	is.read(reinterpret_cast<char*>(raw_data.data()), size);
  	is.close();
 
     if(!is)
@@ -49,13 +49,15 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 		//error handling
 		return nullptr;
     }
-	cartridge->data.header = std::span<const uint8_t>(cartridge->raw_data.begin(), HEADER_SIZE);
+
+    Cartridge::Data data;
+	data.header = std::span<const uint8_t>(raw_data.begin(), HEADER_SIZE);
 
 	//first 16 bytes->header
 	//header verification
 
 	//0-3
-	if(cartridge->data.header[0]!=0x4E || cartridge->data.header[1]!=0x45 || cartridge->data.header[2]!=0x53 || cartridge->data.header[3]!=0x1A)
+	if(data.header[0]!=0x4E || data.header[1]!=0x45 || data.header[2]!=0x53 || data.header[3]!=0x1A)
 	{
 		//unsupported or invalid rom
 		//error handling
@@ -63,8 +65,8 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	}
 
 	//4-5
-	uint8_t prg_size=cartridge->data.header[4];
-	uint8_t chr_size=cartridge->data.header[5];
+	uint8_t prg_size=data.header[4];
+	uint8_t chr_size=data.header[5];
 
 
 
@@ -74,41 +76,39 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	//6
 	//bit 0,1,3 pending
 	
-	if(cartridge->data.header[6]&(1<<2))
-		cartridge->data.trainer = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE, cartridge->raw_data.begin()+HEADER_SIZE+TRAINER_SIZE};
+	if(data.header[6]&(1<<2))
+		data.trainer = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE, raw_data.begin()+HEADER_SIZE+TRAINER_SIZE};
 
-	mapper_id = (cartridge->data.header[6]&0xF0)>>4;
+	mapper_id = (data.header[6]&0xF0)>>4;
 
+	Variant variant;
 	//7
 	//bit 0-1 idk
-	if((cartridge->data.header[7] & 0x0C)==2)
-		cartridge->variant=Variant::NES2;
+	if((data.header[7] & 0x0C)==2)
+		variant=Variant::NES2;
 	else
-		cartridge->variant=Variant::iNES;
-
-	mapper_id|=cartridge->data.header[7]&0xF0;
-
+		variant=Variant::iNES;
+	
+	mapper_id|=data.header[7]&0xF0;
 
 	//8
-	mapper_id|=cartridge->data.header[8]&0x0F;
-	submapper_id=(cartridge->data.header[8]&0xF0)>>4;
+	mapper_id|=data.header[8]&0x0F;
+	submapper_id=(data.header[8]&0xF0)>>4;
 
 	//9
-	prg_size|=(cartridge->data.header[9]&0x0F)<<8;
-	chr_size|=(cartridge->data.header[9]&0xF0)<<4;
+	prg_size|=(data.header[9]&0x0F)<<8;
+	chr_size|=(data.header[9]&0xF0)<<4;
 
 	//8-15 idk
 
 	//prg and chr
-	cartridge->data.prg_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size(), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)};
-	cartridge->data.chr_rom = std::span<const uint8_t>{cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024), cartridge->raw_data.begin()+HEADER_SIZE+cartridge->data.trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
+	data.prg_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size(), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024)};
+	data.chr_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
 
-	//uncomment and fix
-	//cartridge->mapper = Mapper_from_mapper_id(mapper_id, cartridge->data);
-	
-	//tesing
-	//auto m = Mapper_from_mapper_id(0, cartridge->data);
-	//auto b = Mapper_from_mapper_id(m->id, cartridge->data);
+	auto mapper = Mapper_from_mapper_id(mapper_id, data);
+
+	//check if it actually moving and not doing something else
+	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), variant, std::move(mapper));
 
 	return cartridge;
 }

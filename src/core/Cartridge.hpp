@@ -11,6 +11,16 @@
 
 
 
+/*
+OKAY we had 2 options,
+1. the factory is the only one that can make a cartridge, 100% immulable afterwards, the only way to switch anything in the cartridge is by making another cartridge, check how move and copy and all will work for this just in case
+2. like at the start we can have a load_rom, it will load or re-load the cartridge according to the rom it reads from the file, the file and caartridge coupling idk, the factory will call the load_rom at the start, then we can call it as per our wish as many times as we want, now choose
+
+I chose option 1
+*/
+
+
+
 class Cartridge
 {
 public:
@@ -22,30 +32,33 @@ public:
 
 	};
 
-private:
-	Cartridge() = default;
-
-	static constexpr size_t HEADER_SIZE = 16;
-	static constexpr size_t TRAINER_SIZE = 512;
-
-	std::vector<uint8_t> raw_data;
-
-	Data data;
-
 	enum class Variant
 	{
 		iNES,
 		NES2
-	} variant;
+	};
+
+private:
 
 
-	std::unique_ptr<Mapper> mapper;
+	static constexpr size_t HEADER_SIZE = 16;
+	static constexpr size_t TRAINER_SIZE = 512;
 
-	//why is this static?? i mean some extra coupling wont hurt and it kinda makes sense to make it non static
+	const std::vector<uint8_t> raw_data;
+
+	Data data;
+
+	const Variant variant;
+
+	const std::unique_ptr<Mapper> mapper;
+
 	//why is this here, cause putting this in mapper causes a cyclic dependency and i wont be making another mapper_factory.hpp, too much work
 	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data data);
 
 public:
+
+	Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper)
+		: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
 
