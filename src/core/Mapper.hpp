@@ -1,8 +1,11 @@
-
 #pragma once
+
+#include"Cartridge.hpp"
 
 #include<cstdint>
 #include<memory>
+
+
 
 
 class Mapper
@@ -10,8 +13,13 @@ class Mapper
 private:
 	const uint16_t id_;
 
+
 protected:
-	Mapper(uint16_t id): id_(id){}
+	Cartridge::Data& data;
+	
+	Mapper(uint16_t id, Cartridge::Data data): id_(id), data(data){}
+
+
 public:
 
 	inline uint16_t get_id() const {return id_;}

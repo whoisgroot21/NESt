@@ -1,14 +1,10 @@
 #pragma once
 
-#include "Mapper.hpp"
-
 #include <cstdint>
 #include <vector>
 #include <span>
 #include <string>
 #include <memory>
-
-
 
 
 /*
@@ -20,16 +16,17 @@ I chose option 1
 */
 
 
+class Mapper;
+
 
 class Cartridge
-{
+{ 
 public:
 	struct Data
 	{
 		std::span<const uint8_t> header, trainer;
 		std::span<const uint8_t> prg_rom, chr_rom;
 		std::vector<uint8_t> prg_ram, chr_ram;
-
 	};
 
 	enum class Variant
@@ -52,35 +49,21 @@ private:
 
 	const std::unique_ptr<Mapper> mapper;
 
-	//why is this here, cause putting this in mapper causes a cyclic dependency and i wont be making another mapper_factory.hpp, too much work
-	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data data);
+	//why is this here, cause putting this in mapper causes a cyclic dependency and i wont be making another mapper_factory.hpp, it looks ugly
+	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data);
 
 public:
 
-	Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper)
-		: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
+	Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper);
+		//: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
+	~Cartridge();
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
 
+	//these were originally defined in the header, but i hit another cyclic dependency
+	inline uint8_t CPU_read(uint16_t address);
+	inline void CPU_write(uint16_t address, uint8_t value);
+	inline uint8_t PPU_read(uint16_t address);
+	inline void PPU_write(uint16_t address, uint8_t value);
 	
-	inline uint8_t CPU_read(uint16_t address)
-	{
-		return mapper->CPU_read(address);
-	}
-
-	inline void CPU_write(uint16_t address, uint8_t value)
-	{
-		return mapper->CPU_write(address, value);
-	}
-
-	inline uint8_t PPU_read(uint16_t address)
-	{
-		return mapper->PPU_read(address);
-	}
-
-	inline void PPU_write(uint16_t address, uint8_t value)
-	{
-		return mapper->PPU_write(address, value);
-	}
-
 };

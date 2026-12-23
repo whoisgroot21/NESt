@@ -8,18 +8,23 @@
 #include<iostream>
 #include<fstream>
 
-std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data data)
+Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper)
+		: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
+Cartridge::~Cartridge() = default;
+
+std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data)
 {
 	switch(mapper_id)
 	{
 	case 0:
-		return std::make_unique<Mapper0x0000>();
+		return std::make_unique<Mapper0x0000>(data);
 		break;
 	case 0xFFFF://case -1:
-		return std::make_unique<Mapper0xFFFF>();
+		return std::make_unique<Mapper0xFFFF>(data);
 		break;
+	default:
+		return nullptr;
 	}
-	return nullptr;
 }
 
 //ram assignment not done yet
@@ -30,7 +35,6 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 	if(!is)
 	{
-		//error handling
 		return nullptr;
 	}
 
@@ -46,7 +50,6 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
     if(!is)
     {
-		//error handling
 		return nullptr;
     }
 
@@ -107,8 +110,31 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 	auto mapper = Mapper_from_mapper_id(mapper_id, data);
 
-	//check if it actually moving and not doing something else
+	//check and make sure if it actually moving and not copying silently
 	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), variant, std::move(mapper));
 
 	return cartridge;
+}
+
+
+
+	
+inline uint8_t Cartridge::CPU_read(uint16_t address)
+{
+	return mapper->CPU_read(address);
+}
+
+inline void Cartridge::CPU_write(uint16_t address, uint8_t value)
+{
+	return mapper->CPU_write(address, value);
+}
+
+inline uint8_t Cartridge::PPU_read(uint16_t address)
+{
+	return mapper->PPU_read(address);
+}
+
+inline void Cartridge::PPU_write(uint16_t address, uint8_t value)
+{
+	return mapper->PPU_write(address, value);
 }
