@@ -29,7 +29,7 @@ public:
 		std::vector<uint8_t> prg_ram, chr_ram;
 	};
 
-	enum class Variant
+	enum class ROMFormat
 	{
 		iNES,
 		NES2
@@ -45,25 +45,40 @@ private:
 
 	Data data;
 
-	const Variant variant;
-
-	const std::unique_ptr<Mapper> mapper;
+	const ROMFormat format;
 
 	//why is this here, cause putting this in mapper causes a cyclic dependency and i wont be making another mapper_factory.hpp, it looks ugly
 	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data);
 
 public:
 
-	Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper);
-		//: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
+	Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper);
 	~Cartridge();
+
+	const std::unique_ptr<Mapper> mapper;
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
 
-	//these were originally defined in the header, but i hit another cyclic dependency
-	inline uint8_t CPU_read(uint16_t address);
-	inline void CPU_write(uint16_t address, uint8_t value);
-	inline uint8_t PPU_read(uint16_t address);
-	inline void PPU_write(uint16_t address, uint8_t value);
+	/*
+	inline uint8_t CPU_read(uint16_t address)
+	{
+		return mapper->CPU_read(address);
+	}
 	
+	inline void CPU_write(uint16_t address, uint8_t value)
+	{
+		return mapper->CPU_write(address, value);
+	}
+	
+	inline uint8_t PPU_read(uint16_t address)
+	{
+		return mapper->PPU_read(address);
+	}
+	
+	inline void PPU_write(uint16_t address, uint8_t value)
+	{
+		return mapper->PPU_write(address, value);
+	}*/
+
+
 };

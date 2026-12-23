@@ -8,8 +8,8 @@
 #include<iostream>
 #include<fstream>
 
-Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, Variant variant, std::unique_ptr<Mapper> mapper)
-		: raw_data(std::move(raw_data)), data(std::move(data)), variant(variant), mapper(std::move(mapper)){}
+Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper)
+		: raw_data(std::move(raw_data)), data(std::move(data)), format(format), mapper(std::move(mapper)){}
 Cartridge::~Cartridge() = default;
 
 std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data)
@@ -84,13 +84,13 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 	mapper_id = (data.header[6]&0xF0)>>4;
 
-	Variant variant;
+	ROMFormat format;
 	//7
 	//bit 0-1 idk
 	if((data.header[7] & 0x0C)==2)
-		variant=Variant::NES2;
+		format=ROMFormat::NES2;
 	else
-		variant=Variant::iNES;
+		format=ROMFormat::iNES;
 	
 	mapper_id|=data.header[7]&0xF0;
 
@@ -111,30 +111,7 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	auto mapper = Mapper_from_mapper_id(mapper_id, data);
 
 	//check and make sure if it actually moving and not copying silently
-	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), variant, std::move(mapper));
+	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), format, std::move(mapper));
 
 	return cartridge;
-}
-
-
-
-	
-inline uint8_t Cartridge::CPU_read(uint16_t address)
-{
-	return mapper->CPU_read(address);
-}
-
-inline void Cartridge::CPU_write(uint16_t address, uint8_t value)
-{
-	return mapper->CPU_write(address, value);
-}
-
-inline uint8_t Cartridge::PPU_read(uint16_t address)
-{
-	return mapper->PPU_read(address);
-}
-
-inline void Cartridge::PPU_write(uint16_t address, uint8_t value)
-{
-	return mapper->PPU_write(address, value);
 }

@@ -10,6 +10,7 @@ class CPUBus
 private:
 	RAM& ram;
 	Cartridge *cartridge = nullptr;
+
 public:
 	CPUBus(RAM& ram);
 

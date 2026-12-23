@@ -1,5 +1,7 @@
 #include "CPUBus.hpp"
 
+#include "Mapper.hpp"
+
 CPUBus::CPUBus(RAM& ram)
 	:ram(ram)
 {}
@@ -17,8 +19,7 @@ uint8_t CPUBus::read(uint16_t address)
 	}
 	else if(address>=0x8000)
 	{
-		//mapper/ROM read
-		return 0;//something returned
+		return cartridge->mapper->CPU_read(address);
 	}
 	else
 	{
