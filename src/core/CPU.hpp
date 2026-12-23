@@ -5,8 +5,23 @@
 #include<cstdint>
 #include<array>
 
+#include<iostream>
+
 class CPU
 {
+public:
+	enum StatusFlags : uint8_t
+	{
+		CARRY = 1 << 0,
+		ZERO = 1 << 1,
+		IRQ_DISABLE = 1 << 2,
+		DECIMAL = 1 << 3,
+		BREAK = 1 << 4,
+		UNUSED = 1 << 5,
+		OVERFLOW = 1 << 6,
+		NEGATIVE = 1 << 7
+	};
+
 private:
 	CPUBus& bus;
 
@@ -131,9 +146,11 @@ private:
 	using Operation = void (CPU::*)();
 	struct Instruction
 	{
+		//std::string_view operation_name;
 		Operation operation;
 		AddressingMode addressing_mode;
 		uint8_t cycles;
+		//uint8_t size;
 	};
 
 	//ABSOLUTE BEAUTY
@@ -295,18 +312,6 @@ private:
 
 	uint8_t P;
 
-	enum StatusFlags
-	{
-		CARRY = 1 << 0,
-		ZERO = 1 << 1,
-		IRQ_DISABLE = 1 << 2,
-		DECIMAL = 1 << 3,
-		BREAK = 1 << 4,
-		UNUSED = 1 << 5,
-		OVERFLOW = 1 << 6,
-		NEGATIVE = 1 << 7
-	};
-
 
 public:
 	CPU(CPUBus& bus);
@@ -314,5 +319,26 @@ public:
 	void reset();
 	
 	void step();
+
+	/*
+	struct CPUState
+	{
+		uint16_t PC;
+		uint8_t A, X, Y;
+		uint8_t SP;
+		uint8_t P;
+
+		//std::string_view operation;
+		//AddressingMode addressing_mode;
+		//uint8_t cycles;
+	};
+	
+	//CPUState get_state();
+	*/
+	
+	inline void print_state()
+	{
+		std::cout<<"PC: "<<PC<<std::endl<<"A: "<<A<<std::endl<<"X: "<<X<<std::endl<<"Y: "<<Y<<std::endl<<"S: P"<<SP<<std::endl<<"P: "<<P<<std::endl;
+	}
 
 };
