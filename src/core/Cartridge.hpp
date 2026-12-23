@@ -37,7 +37,6 @@ public:
 
 private:
 
-
 	static constexpr size_t HEADER_SIZE = 16;
 	static constexpr size_t TRAINER_SIZE = 512;
 
@@ -51,11 +50,12 @@ private:
 	static std::unique_ptr<Mapper> Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data);
 
 public:
+	const std::unique_ptr<Mapper> mapper;
+
+public:
 
 	Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper);
 	~Cartridge();
-
-	const std::unique_ptr<Mapper> mapper;
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);
 

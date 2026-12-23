@@ -68,8 +68,8 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	}
 
 	//4-5
-	uint8_t prg_size=data.header[4];
-	uint8_t chr_size=data.header[5];
+	uint8_t prg_rom_size=data.header[4];
+	uint8_t chr_rom_size=data.header[5];
 
 
 
@@ -99,14 +99,28 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	submapper_id=(data.header[8]&0xF0)>>4;
 
 	//9
-	prg_size|=(data.header[9]&0x0F)<<8;
-	chr_size|=(data.header[9]&0xF0)<<4;
+	prg_rom_size|=(data.header[9]&0x0F)<<8;
+	chr_rom_size|=(data.header[9]&0xF0)<<4;
 
-	//8-15 idk
+	//10
+	size_t prg_ram_size = 64<<data.header[10]&&0x0F;
+	//no prg_nvram as of now
+
+	data.prg_ram.resize(prg_ram_size);
+
+
+	//11
+	size_t chr_ram_size = 64<<data.header[11]&&0x0F;
+	//no chr_nvram as of now
+	
+	data.chr_ram.resize(chr_ram_size);
+
+
+	//12-15 idk
 
 	//prg and chr
-	data.prg_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size(), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024)};
-	data.chr_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_size*16*1024)+(chr_size*8*1024)};
+	data.prg_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size(), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_rom_size*16*1024)};
+	data.chr_rom = std::span<const uint8_t>{raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_rom_size*16*1024), raw_data.begin()+HEADER_SIZE+data.trainer.size()+(prg_rom_size*16*1024)+(chr_rom_size*8*1024)};
 
 	auto mapper = Mapper_from_mapper_id(mapper_id, data);
 
