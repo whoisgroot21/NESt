@@ -1,7 +1,7 @@
 #include "Mapper0x0000.hpp"
 
 uint8_t Mapper0x0000::CPU_read(uint16_t address)
-{
+{	
 	if(address>=0x6000 && address<=0x7FFF)
 	{
 		return data.prg_ram[(address-0x6000)%(8*1024)];

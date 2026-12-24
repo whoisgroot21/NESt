@@ -5,7 +5,7 @@
 #include<cstdint>
 #include<memory>
 
-
+#include<iostream>//delete later
 
 
 class Mapper
@@ -17,7 +17,7 @@ private:
 protected:
 	Cartridge::Data& data;
 	
-	Mapper(uint16_t id, Cartridge::Data data): id_(id), data(data){}
+	Mapper(uint16_t id, Cartridge::Data& data): id_(id), data(data){}
 
 
 public:

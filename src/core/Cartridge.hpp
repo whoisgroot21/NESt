@@ -54,7 +54,8 @@ public:
 
 public:
 
-	Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper);
+	Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, uint16_t mapper_id);
+	//Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper): raw_data(std::move(raw_data)), data(std::move(data)), format(format), mapper(std::move(mapper)){}
 	~Cartridge();
 
 	static std::unique_ptr<Cartridge> from_ROM(const std::string& rom_path);

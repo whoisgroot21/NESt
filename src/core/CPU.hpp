@@ -338,7 +338,7 @@ public:
 	
 	inline void print_state()
 	{
-		std::cout<<"PC: "<<PC<<std::endl<<"A: "<<A<<std::endl<<"X: "<<X<<std::endl<<"Y: "<<Y<<std::endl<<"S: P"<<SP<<std::endl<<"P: "<<P<<std::endl;
+		std::cout<<"PC: "<<(int)PC<<std::endl<<"A: "<<(int)A<<std::endl<<"X: "<<(int)X<<std::endl<<"Y: "<<(int)Y<<std::endl<<"SP: "<<(int)SP<<std::endl<<"P: "<<(int)P<<std::endl;
 	}
 
 };

@@ -1,6 +1,8 @@
 #include"App.hpp"
 
 #include<iostream>
+#include<chrono>
+#include<thread>
 
 App::App()
 {
@@ -16,6 +18,17 @@ App::~App()
 void App::run(const std::string& rom_path)
 {
 	emu.insert_cartridge(rom_path);
+
+	//testing cpu
+	while(true)
+	{
+
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+		emu.step();
+	}
+
+
+
 	/*
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
 	{

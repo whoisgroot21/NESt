@@ -8,8 +8,8 @@
 #include<iostream>
 #include<fstream>
 
-Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, std::unique_ptr<Mapper> mapper)
-		: raw_data(std::move(raw_data)), data(std::move(data)), format(format), mapper(std::move(mapper)){}
+Cartridge::Cartridge(std::vector<uint8_t> raw_data, Data data, ROMFormat format, uint16_t mapper_id)
+		: raw_data(std::move(raw_data)), data(std::move(data)), format(format), mapper(std::move(Mapper_from_mapper_id(mapper_id, this->data))){}
 Cartridge::~Cartridge() = default;
 
 std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Cartridge::Data& data)
@@ -27,7 +27,6 @@ std::unique_ptr<Mapper> Cartridge::Mapper_from_mapper_id(uint16_t mapper_id, Car
 	}
 }
 
-//ram assignment not done yet
 std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 {
 
@@ -35,6 +34,7 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 	if(!is)
 	{
+		//error handling required
 		return nullptr;
 	}
 
@@ -50,6 +50,7 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
     if(!is)
     {
+    	//error handling required
 		return nullptr;
     }
 
@@ -105,7 +106,7 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 
 	//prg and chr
 	size_t prg_rom_size = 0;
-	if(prg_rom_size_msb==0xF) 
+	if(prg_rom_size_msb==0xF)
 	{
 		uint8_t m = prg_rom_size_lsb & 0b11;
 		uint8_t e = prg_rom_size_lsb>>2;
@@ -141,14 +142,12 @@ std::unique_ptr<Cartridge> Cartridge::from_ROM(const std::string& rom_path)
 	
 	data.chr_ram.resize(chr_ram_size);
 
-
 	//12-15 idk
 
-
-	auto mapper = Mapper_from_mapper_id(mapper_id, data);
-
 	//check and make sure if it actually moving and not copying silently
-	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), format, std::move(mapper));
+	auto cartridge = std::make_unique<Cartridge>(std::move(raw_data), std::move(data), format, mapper_id);
+
+	if(!cartridge->mapper) cartridge=nullptr;
 
 	return cartridge;
 }

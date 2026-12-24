@@ -15,24 +15,31 @@ void CPU::reset()
 	SP=-3;
 	P = 0xFF & (StatusFlags::UNUSED | StatusFlags::IRQ_DISABLE);
 	PC = 0xFFFC;
+
+	current_instr=opcode_table[0xEA];//for now
 }
 
 void CPU::step()
 {
-	//might be error if smaller than 0 idk, lets see
+	std::cout<< "Cycles left: "<<(int)current_instr.cycles<<std::endl;
 	if(current_instr.cycles<=0)
 	{
 		uint8_t opcode = bus.read(PC);
 		PC++;
 		current_instr = opcode_table[opcode];
+		if(!current_instr.operation)
+		{
+			//invalid opcode
+			//or currently unsupported
+			//for now
+			std::cout<<"invalid opcode"<<std::endl;
+		}
 		(this->*current_instr.operation)();
 		PC+=get_bytes(current_instr.addressing_mode);
-		
 		//PC+=current_instr.size;
 
 		
 	}
-	//if(cycles_left<0)//error
 	current_instr.cycles--;
 	
 }
