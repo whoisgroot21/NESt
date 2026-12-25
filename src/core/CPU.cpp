@@ -2,29 +2,46 @@
 
 #include<bit>
 
+#include <print>
+
 CPU::CPU(CPUBus& bus)
 	: bus(bus)
 {
-	reset();
+	start();
 }
 
-void CPU::reset()
+void CPU::start()
 {
 	A = X = Y = 0;
-	//S=-3;
 	SP=-3;
 	P = 0xFF & (StatusFlags::UNUSED | StatusFlags::IRQ_DISABLE);
-	PC = 0xFFFC;
+
+	constexpr uint16_t RESET_VECTOR = 0xFFFC;//put this in hpp maybe
+
+	PC = 0;
+	PC = (bus.read(RESET_VECTOR+1)<<8) | bus.read(RESET_VECTOR);
 
 	current_instr=opcode_table[0xEA];//for now
 }
 
+void CPU::reset()
+{
+	SP-=3;
+	P|=StatusFlags::IRQ_DISABLE;
+	
+	//PC = 0;
+	//PC = (bus.read(RESET_VECTOR+1)<<8) | bus.read(RESET_VECTOR);
+}
+
 void CPU::step()
 {
-	std::cout<< "Cycles left: "<<(int)current_instr.cycles<<std::endl;
 	if(current_instr.cycles<=0)
 	{
 		uint8_t opcode = bus.read(PC);
+			
+		//for now for debugging
+		std::println("Opcode: {:0x}", (int)opcode);
+		
 		PC++;
 		current_instr = opcode_table[opcode];
 		if(!current_instr.operation)
@@ -32,7 +49,7 @@ void CPU::step()
 			//invalid opcode
 			//or currently unsupported
 			//for now
-			std::cout<<"invalid opcode"<<std::endl;
+			std::println("invalid opcode");
 		}
 		(this->*current_instr.operation)();
 		PC+=get_bytes(current_instr.addressing_mode);
@@ -613,7 +630,7 @@ void CPU::jmp()
 
 void CPU::jsr()
 {
-	bus.write(0x0100 | SP, 0xFF00 & (PC+2));
+	bus.write(0x0100 | SP, (0xFF00 & (PC+2))>>8);
 	SP--;
 	bus.write(0x0100 | SP, 0x00FF & (PC+2));
 	SP--;
@@ -637,59 +654,78 @@ void CPU::rts()
 void CPU::beq()
 {
 	if(P&StatusFlags::ZERO)
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bne()
 {
 	if(!(P&StatusFlags::ZERO))
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bpl()
 {
 	if(!(P&StatusFlags::NEGATIVE))
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bmi()
 {
 	if(P&StatusFlags::NEGATIVE)
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bcc()
 {
 	if(!(P&StatusFlags::CARRY))
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bcs()
 {
 	if(P&StatusFlags::CARRY)
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bvc()
 {
 	if(!(P&StatusFlags::OVERFLOW))
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 void CPU::bvs()
 {
 	if(P&StatusFlags::OVERFLOW)
-		PC+=2+std::bit_cast<int8_t>(bus.read(PC));
+		PC+=std::bit_cast<int8_t>(bus.read(PC));
 }
 
 
-//FINISH THESE LAST 2 instructions left
+
 void CPU::brk()
 {
-	//
+	bus.write(0x0100 | SP, (0xFF00 & (PC+2))>>8);
+	SP--;
+	bus.write(0x0100 | SP, 0x00FF & (PC+2));
+	SP--;
+	bus.write(0x0100 | SP, P|StatusFlags::BREAK|StatusFlags::UNUSED);
+	SP--;
+	constexpr uint16_t INTERRUPT_VECTOR = 0xFFFE; //put this in hpp maybe
+
+	PC = 0;
+	PC = (bus.read(INTERRUPT_VECTOR+1)<<8) | bus.read(INTERRUPT_VECTOR);
 }
 
 void CPU::rti()
 {
-	//
+	SP++;
+	uint8_t t = bus.read(0x0100 | SP);
+	P &= (StatusFlags::BREAK | StatusFlags::UNUSED);
+	P |= (~(StatusFlags::BREAK | StatusFlags::UNUSED))&t;
+
+	PC=0;
+	SP++;
+	PC |= bus.read(0x0100 | SP)<<8;
+	SP++;
+	PC |= bus.read(0x0100 | SP)<<8;
+	
 }

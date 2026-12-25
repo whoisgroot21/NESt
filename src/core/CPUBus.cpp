@@ -19,6 +19,7 @@ uint8_t CPUBus::read(uint16_t address)
 	}
 	else if(address>=0x8000)
 	{
+		if(!cartridge) return 0;
 		return cartridge->mapper->CPU_read(address);
 	}
 	else

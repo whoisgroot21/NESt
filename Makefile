@@ -1,4 +1,4 @@
-CXX = g++
+CXX = g++-14
 
 
 SRC_DIR = src

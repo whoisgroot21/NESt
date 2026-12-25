@@ -19,6 +19,10 @@ void Emulator::insert_cartridge(const std::string& rom_path)
 	}
 
 	cpu_bus.attach_cartridge(cartridge.get());
+
+	//for now, remove and put somewhere else later
+	std::cout<<"CPU starting now"<<std::endl;
+	cpu.start();
 }
 
 
@@ -26,6 +30,6 @@ void Emulator::step()
 {
 	//for now(testing)
 	cpu.step();
-	cpu.print_state();
-	std::cout<<std::endl;
+	//cpu.print_state();
+	//std::cout<<std::endl;
 }

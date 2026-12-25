@@ -5,7 +5,7 @@
 #include<cstdint>
 #include<array>
 
-#include<iostream>
+#include<print>
 
 class CPU
 {
@@ -147,6 +147,7 @@ private:
 	struct Instruction
 	{
 		//std::string_view operation_name;
+		//std::string_view opcode;
 		Operation operation;
 		AddressingMode addressing_mode;
 		uint8_t cycles;
@@ -316,9 +317,11 @@ private:
 public:
 	CPU(CPUBus& bus);
 
+	void start();
 	void reset();
 	
 	void step();
+
 
 	/*
 	struct CPUState
@@ -328,6 +331,7 @@ public:
 		uint8_t SP;
 		uint8_t P;
 
+		//uint8_t opcode;
 		//std::string_view operation;
 		//AddressingMode addressing_mode;
 		//uint8_t cycles;
@@ -336,9 +340,10 @@ public:
 	//CPUState get_state();
 	*/
 	
+	//trash remove later
 	inline void print_state()
 	{
-		std::cout<<"PC: "<<(int)PC<<std::endl<<"A: "<<(int)A<<std::endl<<"X: "<<(int)X<<std::endl<<"Y: "<<(int)Y<<std::endl<<"SP: "<<(int)SP<<std::endl<<"P: "<<(int)P<<std::endl;
+		std::print("Cycles left: {}\nPC: {}\nA: {}\nX: {}\nY: {}\nSP: {}\nP: {}\n", (int)current_instr.cycles, (int)PC, (int)A, (int)X, (int)Y, (int)SP, (int)P);
 	}
 
 };
