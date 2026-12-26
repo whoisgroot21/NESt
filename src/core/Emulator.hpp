@@ -20,7 +20,7 @@ private:
 	RAM ram;
 	CPUBus cpu_bus;
 	CPU cpu;
-	//PPU_Bus ppu_bus;
+	//PPUBus ppu_bus;
 	//PPU ppu;
 	
 	//APU apu;

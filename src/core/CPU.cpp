@@ -49,7 +49,7 @@ void CPU::step()
 			//invalid opcode
 			//or currently unsupported
 			//for now
-			std::println("invalid opcode");
+			std::println("Error: invalid opcode");
 		}
 		(this->*current_instr.operation)();
 		PC+=get_bytes(current_instr.addressing_mode);
